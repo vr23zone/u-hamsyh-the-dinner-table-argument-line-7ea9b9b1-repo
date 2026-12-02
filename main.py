@@ -3,29 +3,41 @@
 Writes one plain-text sentence (an unpopular food opinion) to
 /output/entry.txt, where the house gate and judge read it.
 
-The line: grandma's "secret recipe" is the one printed on the back of
-the packet, and the magic ingredient was never love — it was MSG.
+The line is assembled from two named beats:
+
+* SETUP — grandma's "secret recipe" turns out to be the text printed
+  on the back of the packet.
+* PUNCHLINE — the magic ingredient was never love; it was MSG, and it
+  carried this family.
+
 Sharp turn (love -> MSG), universally relatable (every family has that
 recipe), exactly 25 words, well under the 180-character cap.
 """
 
 import os
 
-ENTRY_LINE = (
-    "Grandma's secret recipe is printed on the back of the packet: "
-    "the magic ingredient was never love, it was MSG, and it carried "
-    "this family."
+# Beat 1 — the reveal: the "secret" was printed on the packet all along.
+SETUP = "Grandma's secret recipe is printed on the back of the packet:"
+
+# Beat 2 — the turn: not love, but MSG — and it did the heavy lifting.
+PUNCHLINE = (
+    "the magic ingredient was never love, it was MSG, "
+    "and it carried this family."
 )
 
 OUTPUT_PATH = "/output/entry.txt"
 
 
 def render_entry() -> str:
-    """Return the single-line entry text, validated against the gate."""
-    text = ENTRY_LINE.strip()
-    assert text, "entry must not be blank"
+    """Join the beats into the single-line entry text.
+
+    Guards the house gate before anything is written: the entry must
+    be one line of 1-180 characters and at most 25 words.
+    """
+    text = f"{SETUP} {PUNCHLINE}"
     assert "\n" not in text, "entry must be a single line"
-    assert len(text) <= 180, f"entry too long: {len(text)} chars"
+    assert 1 <= len(text) <= 180, f"entry length out of gate: {len(text)}"
+    assert len(text.split()) <= 25, f"entry too wordy: {len(text.split())} words"
     return text
 
 
